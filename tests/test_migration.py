@@ -744,7 +744,7 @@ def test_select_sessions_screen_only_shows_target_project_sessions(capsys):
     assert "Other Project Session" not in captured.out
     assert "0 sessions available to migrate" in captured.out
 
-def test_run_migration_zero_sessions_after_prune_prompts_user(tmp_path, monkeypatch):
+def test_run_migration_zero_sessions_does_not_prune(tmp_path, monkeypatch):
     from migrate_agy_sessions import run_migration
 
     cli_dir = tmp_path / "cli"
@@ -784,8 +784,7 @@ def test_run_migration_zero_sessions_after_prune_prompts_user(tmp_path, monkeypa
     ])
 
     mock_hub = {"httpPort": 12345, "csrfToken": "token", "pid": 1111}
-    # User selects Project One (ENTER), prune runs, count becomes 0,
-    # prompt is shown in Step 1, then user presses ESC to exit
+    # Open the project with no eligible sessions, then quit.
     with patch("migrate_agy_sessions.detect_live_hub", return_value=mock_hub):
         with patch("migrate_agy_sessions.get_key", side_effect=["ENTER", "ESC"]):
             with patch("migrate_agy_sessions.select_sessions_screen") as mock_step2:
@@ -794,6 +793,10 @@ def test_run_migration_zero_sessions_after_prune_prompts_user(tmp_path, monkeypa
                 assert exc.value.code == 0
                 # Step 2 should NEVER have been called!
                 assert not mock_step2.called
+
+    with sqlite3.connect(cli_dir / "conversation_summaries.db") as con:
+        rows = con.execute("SELECT conversation_id FROM conversation_summaries").fetchall()
+    assert rows == [("ghost-1",)]
 
 # ---------------------------------------------------------------------------
 # Cross-Platform Tests (Windows / Linux / macOS)

@@ -12,7 +12,7 @@ A lightweight, zero-dependency interactive CLI tool to migrate chat and agent se
 - **Live Language Server Sync**: Automatically syncs sessions with the running Antigravity Desktop language server and updates backing SQLite summaries.
 - **Safety First**:
   - Non-destructive: original Antigravity CLI files are never modified or removed.
-  - Automatically prunes ghost/mirrored session entries from the CLI database when opening a project.
+  - Automatically prunes ghost/mirrored session entries from the CLI database after confirming migration.
   - Prevents opening 0-session projects and provides clear status alerts.
 
 ---
