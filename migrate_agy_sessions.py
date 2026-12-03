@@ -580,7 +580,7 @@ def check_installations(cli_dir, app_dir, config_dir):
 def prune_ghost_sessions(cli_dir, app_dir, project=None):
     """
     Safely prune ghost/mirrored session entries from Antigravity CLI's conversation_summaries.db.
-    Triggered when opening a project to eliminate Desktop mirrors and ghost entries.
+    Triggered after migration is confirmed for the selected project.
 
     Solid safety conditions (ALL must be met before deleting any row):
       1. Physical file check: The trajectory file DOES NOT exist in CLI:
@@ -1860,10 +1860,7 @@ def run_migration():
 
             target_project = proj_res
 
-            # Prune ghost/mirrored sessions for the opened project first
-            prune_ghost_sessions(cli_dir, app_dir, target_project)
-
-            # Re-check session count for the selected project after pruning
+            # Check the selected project for eligible sessions
             updated_sessions = discover_sessions(
                 cli_dir, app_dir, target_project['id'])
             matching_sessions = [
@@ -1941,6 +1938,8 @@ def run_migration():
             f"\033[1;32m[OK] Antigravity Desktop Live Language Server detected (Port {hub['httpPort']}, PID {hub['pid']})\033[0m")
         print(
             f"\033[90m     Sessions will be injected live into the desktop sidebar immediately.\033[0m\n")
+
+    prune_ghost_sessions(cli_dir, app_dir, target_project)
 
     success_count = 0
     total_to_migrate = len(selected_sessions)
